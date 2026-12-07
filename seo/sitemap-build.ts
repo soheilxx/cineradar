@@ -543,12 +543,25 @@ async function loadBuild(
   ).rows[0];
   if (prior && prior.config_hash === hash) return prior;
   const id = randomUUID();
+  // Jump between segment boundaries, then read each segment's final ordinal.
+  // The existing UNIQUE(segment,ordinal) index supports both bounded lookups;
+  // GROUP BY would scan the entire registry before any resumable work begins.
   const result = await database.query<Build>(
-    `WITH lease AS (SELECT id FROM seo_sitemap_state WHERE id=1 AND lock_token=$1 AND locked_until>now() FOR UPDATE),
+    `WITH RECURSIVE segments AS (
+      (SELECT segment FROM seo_url_registry ORDER BY segment LIMIT 1)
+      UNION ALL
+      SELECT next.segment FROM segments previous CROSS JOIN LATERAL (
+        SELECT segment FROM seo_url_registry WHERE segment>previous.segment ORDER BY segment LIMIT 1
+      ) next
+    ), ordinals AS (
+      SELECT s.segment,last.ordinal+1 AS next FROM segments s CROSS JOIN LATERAL (
+        SELECT ordinal FROM seo_url_registry WHERE segment=s.segment ORDER BY ordinal DESC LIMIT 1
+      ) last
+    ), lease AS (SELECT id FROM seo_sitemap_state WHERE id=1 AND lock_token=$1 AND locked_until>now() FOR UPDATE),
     abandoned AS (UPDATE seo_sitemap_builds SET phase='abandoned',updated_at=now() WHERE id=$2 AND EXISTS(SELECT 1 FROM lease) RETURNING id),
     created AS (INSERT INTO seo_sitemap_builds(id,config_hash,origin,markets,as_of,upper_title_id,next_ordinals)
       SELECT $3,$4,$5,$6::text[],now(),COALESCE((SELECT max(id) FROM titles),''),
-        COALESCE((SELECT jsonb_object_agg(segment,next) FROM (SELECT segment,max(ordinal)+1 AS next FROM seo_url_registry GROUP BY segment) ordinals),'{}'::jsonb)
+        COALESCE((SELECT jsonb_object_agg(segment,next) FROM ordinals),'{}'::jsonb)
       WHERE EXISTS(SELECT 1 FROM lease) RETURNING *),
     linked AS (UPDATE seo_sitemap_state SET building_generation=$3,locked_until=now()+interval '10 minutes' WHERE id=1 AND EXISTS(SELECT 1 FROM created) RETURNING id)
     SELECT created.* FROM created WHERE EXISTS(SELECT 1 FROM linked)`,

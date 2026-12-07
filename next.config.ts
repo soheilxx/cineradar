@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
+  // Keep canonical, robots and hreflang in the initial head for every crawler.
+  // Googlebot and Google's inspection tool otherwise receive different markup.
+  // Content Suspense boundaries can still stream after metadata is resolved.
+  htmlLimitedBots: /.*/,
   async rewrites() {
     return {
       beforeFiles: [

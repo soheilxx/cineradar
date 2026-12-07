@@ -96,6 +96,129 @@ async function complete(database: Database, force = false) {
   return result;
 }
 
+test('initialization preserves maximum ordinals for empty, sparse and retired segments using the existing migrations', async () => {
+  for (const sparse of [false, true]) {
+    const { database, adapter } = await setup();
+    try {
+      if (sparse)
+        await database.query(`INSERT INTO seo_url_registry(url,entity,segment,ordinal,locale,market,revision,indexable,sitemap_eligible,alternates,images,generation)
+          SELECT 'https://cineradar.test/old/'||segment||'/'||ordinal,'old:'||ordinal,segment,ordinal,'de','de','old',false,false,'{}','[]','old-generation'
+          FROM (VALUES ('movies-de-de',0::bigint),('movies-de-de',4),('movies-de-de',10000),
+            ('series-en-us',9),('series-en-us',4000000000),('removed-xx',999),('orphan-single',0)) old(segment,ordinal)`);
+      const expected = sparse
+        ? {
+            'movies-de-de': 10001,
+            'series-en-us': 4000000001,
+            'removed-xx': 1000,
+            'orphan-single': 1,
+          }
+        : {};
+      const reference = (
+        await database.query<{ ordinals: Record<string, number> }>(
+          `SELECT COALESCE(jsonb_object_agg(segment,next),'{}'::jsonb) ordinals FROM (
+            SELECT segment,max(ordinal)+1 AS next FROM seo_url_registry GROUP BY segment
+          ) maxima`,
+        )
+      ).rows[0].ordinals;
+      assert.deepEqual(reference, expected);
+      const previous = (
+        await database.query(
+          'SELECT url,segment,ordinal FROM seo_url_registry ORDER BY url',
+        )
+      ).rows;
+      let initialized: Record<string, number> | undefined;
+      const capture: Database = {
+        query: async <T>(sql: string, params?: unknown[]) => {
+          const result = await adapter.query<T>(sql, params);
+          if (sql.includes('INSERT INTO seo_sitemap_builds('))
+            initialized = structuredClone(
+              (result.rows[0] as { next_ordinals: Record<string, number> })
+                .next_ordinals,
+            );
+          return result;
+        },
+      };
+      const result = await publishSitemaps(
+        { force: true, maxSteps: 1 },
+        capture,
+      );
+      assert.equal(result.state, 'building');
+      if (result.state !== 'building')
+        throw new Error('Expected initial checkpoint');
+      assert.deepEqual(initialized, reference);
+      assert.deepEqual(
+        (
+          await database.query(
+            "SELECT url,segment,ordinal FROM seo_url_registry WHERE generation='old-generation' ORDER BY url",
+          )
+        ).rows,
+        previous,
+      );
+      const assigned = (
+        await database.query<{ ordinal: number }>(
+          "SELECT ordinal FROM seo_url_registry WHERE generation=$1 AND segment='movies-de-de'",
+          [result.build],
+        )
+      ).rows;
+      assert.equal(assigned.length, 1);
+      assert.equal(Number(assigned[0].ordinal), sparse ? 10001 : 0);
+    } finally {
+      await database.close();
+    }
+  }
+});
+
+test('lease takeover before initialization cannot create or abandon a build', async () => {
+  const { database, adapter } = await setup();
+  try {
+    const original = await publishSitemaps(
+      { force: true, maxSteps: 1 },
+      adapter,
+    );
+    assert.equal(original.state, 'building');
+    if (original.state !== 'building')
+      throw new Error('Expected initial build');
+    process.env.ENABLED_MARKETS = 'de';
+    let displaced = false;
+    const takeover: Database = {
+      query: async <T>(sql: string, params?: unknown[]) => {
+        if (!displaced && sql.includes('INSERT INTO seo_sitemap_builds(')) {
+          displaced = true;
+          await database.query(
+            "UPDATE seo_sitemap_state SET lock_token='replacement-worker',locked_until=now()+interval '10 minutes' WHERE id=1",
+          );
+        }
+        return adapter.query<T>(sql, params);
+      },
+    };
+    await assert.rejects(
+      publishSitemaps({ force: true, maxSteps: 1 }, takeover),
+      /Sitemap lease lost/,
+    );
+    assert.ok(displaced);
+    assert.deepEqual(
+      (await database.query('SELECT id,phase FROM seo_sitemap_builds')).rows,
+      [{ id: original.build, phase: original.phase }],
+    );
+    assert.deepEqual(
+      (
+        await database.query(
+          'SELECT lock_token,building_generation,last_error FROM seo_sitemap_state',
+        )
+      ).rows,
+      [
+        {
+          lock_token: 'replacement-worker',
+          building_generation: original.build,
+          last_error: null,
+        },
+      ],
+    );
+  } finally {
+    await database.close();
+  }
+});
+
 test('scheduled checkpoints resume without force, preserve ordinals and keep the former index public until completion', async () => {
   const { database, adapter, addTitles } = await setup();
   try {

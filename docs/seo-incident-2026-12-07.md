@@ -1,0 +1,155 @@
+# Cineradar: Sitemap- und Indexierungsprüfung vom 7. Dezember 2026
+
+**Stand: Diagnose und lokal abgenommene Korrekturen vor Veröffentlichung.** Dieser Bericht trennt öffentliche HTTP-Messungen, Beobachtungen aus der angemeldeten Search Console und daraus abgeleitete Einschätzungen. Die öffentliche Abnahme des Metadaten-Fixes und die Live-Veröffentlichung werden separat ergänzt. Uhrzeiten ohne anderen Zusatz beziehen sich auf Europe/Berlin, am Prüftag MEZ/UTC+1.
+
+## Ergebnis
+
+Der starke Einbruch der Google-Suchsichtbarkeit ist in der Search Console bestätigt. Der entscheidende Rückgang liegt am **3. Oktober 2026**. Eine vollständige Ursachenzuordnung zu einem einzelnen Fehler ist mit den vorliegenden Daten nicht möglich.
+
+Die aktuelle `robots.txt` sperrt die Website nicht. Google konnte sowohl den Sitemap-Index als auch eine Film-Teildatei am Prüftag erfolgreich abrufen. Die Search Console zeigt für den Index trotzdem **0 gelesene Teildateien und 0 erkannte Seiten**, bei gleichzeitigem Status **„Erfolgreich“**. Dieser Widerspruch ist dokumentiert; ein XML-Syntaxfehler oder eine aktuelle pauschale Crawlsperre wurde nicht nachgewiesen.
+
+Zwei konkrete technische Probleme sind dagegen belegt:
+
+1. **Unzuverlässige Position der SEO-Metadaten:** Bei normalen Browser- und Googlebot-Abrufen landen Canonical und weitere Metadaten abhängig vom Antwortverlauf im HTML-Body. Das Google-InspectionTool erhält sie im Head. Die gespeicherte Google-Prüfung der Startseite meldet kein vom Nutzer angegebenes Canonical, der aktuelle Inspection-Livetest erkennt hingegen das Self-Canonical. Die Abweichung ist relevant, beweist aber noch nicht die alleinige Ursache des Sichtbarkeitsverlusts.
+2. **Stillstand der Sitemap-Aktualisierung:** Der öffentliche Index stammt vom **17. Oktober 2026**. Eine vollständige Registry-Aggregation vor Beginn der wiederaufnehmbaren Verarbeitung wurde als Engpass identifiziert und durch begrenzte Indexzugriffe ersetzt. Dieser spätere Stillstand erklärt zeitlich nicht den Beginn des Einbruchs am 3. Oktober.
+
+Es gibt in den geprüften GSC-Berichten keine manuellen Maßnahmen, Sicherheitsprobleme oder Entfernungsanträge. Das ist kein Nachweis dafür, dass sämtliche algorithmischen Ranking- oder Inhaltsfaktoren unauffällig wären.
+
+## Suchleistung und zeitliche Einordnung
+
+Quelle: angemeldete **Domain-Property `cineradar.tv`**, Leistungsbericht für den Zeitraum 06.09.–05.12.2026. Abgelesene Tageswerte:
+
+| Datum 2026 | Klicks | Impressionen |
+| --- | ---: | ---: |
+| 27.09. | 121 | 4.177 |
+| 28.09. | 87 | 2.632 |
+| 29.09. | 64 | 2.728 |
+| 30.09. | 42 | 1.597 |
+| 01.10. | 38 | 1.214 |
+| 02.10. | 44 | 1.255 |
+| **03.10.** | **0** | **67** |
+| 04.10. | 2 | 44 |
+| 05.10. | 0 | 13 |
+| 06.10. | 1 | 9 |
+| 07.10. | 0 | 6 |
+| 08.10. | 0 | 5 |
+| 09.10. | 0 | 11 |
+| 01.–05.12., zusammen | 0 | 8 |
+
+Die Impressionen fielen vom 2. auf den 3. Oktober um rund 94,7 Prozent. Bereits davor war ein Rückgang sichtbar. Dies belegt einen massiven Verlust an Suchsichtbarkeit und Besuchern aus Google; eine vollständige Prüfung jeder einzelnen Keywordposition wurde nicht durchgeführt.
+
+Der letzte veröffentlichte Sitemap-Index ist vom 17. Oktober und damit zwei Wochen jünger als der entscheidende Einbruch. „Sitemap steht seit 17.10.“ darf deshalb nicht als alleinige Erklärung für „Rankings brechen am 03.10. ein“ ausgegeben werden. Für die weitere Ursachenbewertung sind verlorene Suchanfragen, Zielseiten und Indexierungsentscheidungen zusammen zu betrachten. [Google: Rückgänge des Suchtraffics untersuchen](https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops)
+
+## robots.txt und tatsächlicher Google-Zugriff
+
+Öffentlicher Abruf von `https://cineradar.tv/robots.txt`: HTTP 200, `text/plain; charset=utf-8`, 65 Bytes:
+
+```text
+User-agent: *
+Allow: /
+Sitemap: https://cineradar.tv/sitemap.xml
+```
+
+Der GSC-robots-Bericht zeigt erfolgreiche Abrufe für alle vier Kombinationen aus HTTP/HTTPS und www/non-www, jeweils mit 65 Bytes und ohne gemeldetes Abrufproblem. Der angezeigte Abruf für HTTPS ohne www stammt vom 14.11.; die anderen drei liegen zwischen dem 03. und 06.12.2026. Der Bericht bildet damit unterschiedliche historische Abrufzeitpunkte ab, keinen gleichzeitigen Test aller Varianten.
+
+Die echten Google-Livetests in der Search Console ergaben am 07.12.2026:
+
+| Ziel | Uhrzeit MEZ | Google-Livetest |
+| --- | --- | --- |
+| `https://cineradar.tv/sitemap.xml` | 08:39 | Seitenabruf erfolgreich; Crawling und Indexierung erlaubt; XML-Body enthält Teildateiverweise |
+| `https://cineradar.tv/sitemap-movies-de-de-0001-a93bb3ab7fd788fea9ba.xml` | 08:41 | Seitenabruf erfolgreich; Crawling und Indexierung erlaubt |
+| `https://cineradar.tv/de/de/` | 08:42 | Self-Canonical im aktuellen Inspection-Ergebnis erkannt |
+
+„Indexierung erlaubt“ im Livetest ist keine Bestätigung, dass Google eine Seite tatsächlich indexiert oder ein Sitemap-Index bereits vollständig verarbeitet wurde. Ein frei gewählter Googlebot-User-Agent bei eigenen HTTP-Tests wurde ergänzend eingesetzt; er ersetzt nicht den hier separat durchgeführten echten Google-Abruf. [Google: Sitemap-Bericht und Live-Abrufprüfung](https://support.google.com/webmasters/answer/7451001?hl=de)
+
+## Sitemap: GSC-Anzeige und öffentlicher Inhalt
+
+Die in der Domain-Property eingereichte Adresse lautet exakt `https://cineradar.tv/sitemap.xml`. Die Search Console zeigt Einreichung und letzten Lesevorgang am **03.12.2026**, den Status **„Erfolgreich“** beziehungsweise **„Sitemap-Index wurde ohne Fehler verarbeitet“**, zugleich aber **0 gelesene Teildateien und 0 erkannte Seiten**.
+
+Der aktuelle öffentliche Inhalt widerspricht einer tatsächlich leeren Sitemap:
+
+- Index: HTTP 200, `application/xml; charset=utf-8`, **1.235 direkte Teildateiverweise**.
+- Root: `sitemapindex` im korrekten Namespace `http://www.sitemaps.org/schemas/sitemap/0.9`.
+- Die referenzierten Dateien liegen direkt auf derselben Domain; keine verschachtelten Sitemap-Indizes.
+- `Last-Modified` des Index: **17.10.2026, 04:45:29 UTC**.
+- **60 Teildateien** wurden öffentlich geladen und mit einem XML-Parser geprüft: alle 50 ersten Film-/Serien-Dateien über die fünf Sprachen und fünf Länder sowie zehn weitere Seitentypen.
+- Ergebnis dieser Stichprobe: **30.053 Seiten-URLs, 0 XML-Parserfehler, 0 falsche Root-Elemente oder Namespaces, 0 fremde Seiten-Origins**.
+- Größte geprüfte Datei: 2.127.193 Zeichen. Die Stichproben blieben deutlich unter den zulässigen Größen- und URL-Grenzen.
+- Fünf repräsentative Dateien lieferten auch mit Googlebot-User-Agent sowie `Accept-Encoding: identity` und `gzip` jeweils HTTP 200 und lesbares XML. Kein `X-Robots-Tag: noindex` auf diesen erfolgreichen Antworten.
+- Legacy-Adressen `/sitemaps/pages.xml` und `/sitemaps/titles.xml` sind erreichbar und liefern 600 beziehungsweise 663 Seiten-URLs. Sie ersetzen nicht den vollständigen Masterindex.
+
+Die 1.235 Teildateien überschreiten keine Google-Grenze: Ein Index darf bis zu 50.000 Sitemaps enthalten. Die Prüfung umfasst nicht sämtliche 1.235 öffentlichen Dateien. Aus dem gültigen Index und der großen fehlerfreien Stichprobe folgt deshalb keine Garantie für jede einzelne Datei oder Googles Verarbeitung. [Google: Sitemap-Indizes](https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps), [Google: Sitemap-Formate und Grenzen](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+
+Die maschinenlesbaren Ergebnisse der XML-Stichprobe liegen lokal unter `.local/sitemap-xml-audit-2026-12-07.json`. Es wurde kein belastbarer Beleg dafür gefunden, dass der aktuelle XML-Inhalt die GSC-Anzeige „0“ verursacht. Nach Aktualisierung und erneuter Einreichung muss diese Anzeige erneut geprüft werden; sie ist mit diesem Audit nicht als behoben erklärt.
+
+## Indexierungsbericht: Fehler nach URL-Typ unterscheiden
+
+GSC-Datenstand **04.12.2026**: **3.845 indexierte** und **31.234 nicht indexierte** URLs. Abgelesene größere Ausschlussgruppen:
+
+| Grund | URLs |
+| --- | ---: |
+| Seite mit Weiterleitung | 7.412 |
+| Durch `noindex` ausgeschlossen | 3.308 |
+| Durch robots.txt blockiert | 509 |
+| Nicht gefunden, HTTP 404 | 381 |
+| Zugriff verboten, HTTP 403 | 221 |
+| Serverfehler, HTTP 5xx | 158 |
+| Andere 4xx-Probleme | 2 |
+| Umleitungsfehler | 1 |
+| Soft 404 | 1 |
+| Duplikat ohne vom Nutzer festgelegtes Canonical | 1 |
+| Alternative Seite mit richtigem Canonical | 1 |
+| Gecrawlt, zurzeit nicht indexiert | 19.239 |
+
+Diese Gruppen ergeben zusammen 31.234 URLs. Sie dürfen nicht pauschal als gleich viele defekte Film-/Serienseiten interpretiert werden.
+
+Je zehn eingesehene Beispiele aus „robots.txt blockiert“ und „Serverfehler 5xx“ betrafen **ausschließlich `/api/out/`**, also ausgehende Weiterleitungsendpunkte. Die gezeigten letzten 5xx-Crawls lagen zwischen 27.09. und 03.10.2026. Diese historischen Beispiele sind relevant für die Weiterleitungskette, belegen aber weder eine aktuelle Sperre des gesamten Katalogs noch, dass alle 158 Serverfehler diesen Pfad betreffen.
+
+Vier überprüfte `noindex`-Beispiele hatten fehlenden lokalisierten Inhalt; die entsprechende Schutzregel besteht seit September. Es wurde kein aktuelles pauschales `noindex` für sämtliche Katalogseiten nachgewiesen. Fehlende Übersetzungen oder Inhalte sollten gezielt ergänzt werden; das undifferenzierte Entfernen aller `noindex`-Entscheidungen ist durch diese Befunde nicht gerechtfertigt.
+
+Die große Gruppe „Gecrawlt, zurzeit nicht indexiert“ benötigt eine getrennte Bewertung der Inhalte und Kanonisierung. Technische Erreichbarkeit allein beweist weder ausreichenden eigenständigen Inhalt noch Googles Auswahl einer URL für den Index.
+
+## Bestätigtes Metadatenproblem
+
+Die gespeicherte GSC-Prüfung der deutschen Startseite zeigt einen erfolgreichen Crawl vom **16.11.2026**, erlaubtes Crawling und erlaubte Indexierung, aber den Zustand **„Gecrawlt, zurzeit nicht indexiert“** sowie **kein vom Nutzer angegebenes Canonical**. Der Inspection-Livetest vom 07.12., 08:42 MEZ, erkennt dagegen das Self-Canonical.
+
+Direkte HTTP- und Browserprüfungen bestätigen unterschiedliche Auslieferung vor der Korrektur:
+
+- Normale Browser und Googlebot erhalten SEO-Metadaten teilweise erst nach `</head>` im Body. Das Verhalten hängt vom zeitlichen Ablauf der Serverantwort ab.
+- Das Google-InspectionTool erhält blockierend erzeugte Metadaten im Head.
+- Auch im gerenderten Browser-DOM mit Googlebot-User-Agent und aktivem JavaScript lagen Canonical und Titel nach `networkidle` plus zwei Sekunden noch direkt im Body. Script- oder CSP-Fehler wurden dabei nicht beobachtet.
+- Die HTTP-Baseline über Home, Filmübersicht und Lucifer mit drei User-Agents ergab **9 Prüfungen mit 4 Fehlern**: alle drei normalen Browser-Abrufe sowie Lucifer mit Googlebot lieferten nicht sämtliche geprüften Metadaten im initialen Head.
+
+Google akzeptiert das HTML-Canonical-Element laut Dokumentation nur im `<head>`. Die unterschiedliche Behandlung von regulärem Crawler und Inspection-Tool kann deshalb zu irreführend positiven Livetests führen. Dass dies den vollständigen Rankingverlust verursacht hat, ist nicht nachgewiesen; der beobachtete Fehler muss unabhängig davon behoben werden. [Google: Canonical-Element und Platzierung im Head](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+
+Vorbereitete Korrektur in `next.config.ts`: **`htmlLimitedBots: /.*/`**. Dadurch werden Metadaten vor der Ausgabe für sämtliche User-Agents aufgelöst. Die bestehenden Suspense-Grenzen für Seiteninhalte können anschließend weiter streamen. Der erste sichtbare Seitenaufbau wartet dadurch auf die Metadaten; diese Auswirkung auf die Antwortzeit gehört zur Abnahme. Next dokumentiert diese Einstellung ausdrücklich zum Abschalten von Streaming-Metadaten. [Next.js: htmlLimitedBots](https://nextjs.org/docs/app/api-reference/config/next-config-js/htmlLimitedBots)
+
+Der neue Prüflauf `scripts/check-seo-head.ts` kontrolliert echte HTTP-Antworten auf genau ein Self-Canonical im Head, Titel, Description, indexierbare Robots-Metadaten und hreflang. Er prüft drei Seitentypen mit Browser-, Googlebot-Smartphone- und Inspection-User-Agent. Der gemeinsame Produktionsbuild mit dem Fix bestand. Gegen den lokal gestarteten Produktionsbuild mit Produktionskonfiguration bestanden **alle neun HTTP-Prüfungen**: Home, Filmübersicht und Lucifer lieferten für alle drei User-Agents sämtliche geprüften Metadaten im initialen Head.
+
+Dabei benötigte der erste Home-Abruf 1.656 ms bis zu den Headern und 10.814 ms für den vollständigen HTML-Stream; der nachfolgende Googlebot-Abruf 103 beziehungsweise 326 ms. Diese Einzelmessungen erfolgten lokal mit der echten Datenbank. Sie sind keine Messungen der neuen Live-Version, keine Core Web Vitals und kein kontrollierter Kalt-/Warmbenchmark. Die öffentliche Abnahme nach Deployment bleibt offen.
+
+## Korrektur des Sitemap-Initialisierungsengpasses
+
+Die Initialisierung in `seo/sitemap-build.ts` ermittelte nächste Ordinals über `GROUP BY segment` und `max(ordinal)` auf der gesamten URL-Registry. Dieser Schritt lag vor dem ersten wiederaufnehmbaren Checkpoint und verarbeitete etwa **1,12 Millionen Registereinträge**.
+
+Die vorbereitete Änderung springt rekursiv über die **135 Segmentgrenzen** des vorhandenen Index und liest je Segment den höchsten Ordinal per rückwärts gerichtetem begrenztem Zugriff. Die neue Abfrage wurde gegen den Produktionsbestand mit **333,5 ms** gemessen. Dieser Wert beschreibt die Diagnoseabfrage, nicht die Dauer eines vollständigen Sitemap-Exports oder den gesamten Website-Aufruf.
+
+Der vorhandene Unique-Index auf `(segment, ordinal)` reicht aus; keine zusätzliche Migration ist für diesen Fix erforderlich. Die unabhängige Codeprüfung fand keine Änderung an der Vergabelogik: leere Registry, lückenhafte oder ausgemusterte Segmente und hohe Ordinals bleiben korrekt berücksichtigt. Die Lease-Sicherung für Abbruch, Anlage und Verknüpfung eines Builds bleibt erhalten.
+
+Vorliegende Validierung: **26 Sitemap-Tests bestanden**, einschließlich neuer Fälle für leere/sparse/retired Segmente und Lease-Übernahme vor Initialisierung. Auch der abschließende gemeinsame Produktionsbuild inklusive Metadatenänderung und die neun lokalen HTTP-Prüfungen bestanden. Der bisherige veröffentlichte Index bleibt während eines neuen Exports bestehen und wird erst nach vollständiger Prüfung atomar gewechselt.
+
+Ein kontrollierter Lauf der korrigierten Initialisierung gegen die Produktionsdatenbank war ebenfalls erfolgreich: **8,133 Sekunden einschließlich des ersten Batches mit 100 Titeln**. Der neue private Build `726e0c5b-cfa0-461f-9a3b-800d0249489f` steht in Phase `source`, mit Cursor `movie:1006462` und 1.580 bisher qualifizierten URLs; `last_error` ist leer. Die bisherige öffentliche Generation blieb unverändert. Damit sind Initialisierung und erster gespeicherter Fortschritt real nachgewiesen, **nicht** der Abschluss oder die Veröffentlichung des vollständigen Exports.
+
+## Prioritäten und überprüfbare Abschlusskriterien
+
+1. **Abgenommene Metadatenauslieferung veröffentlichen.** Gemeinsamer Produktionsbuild und alle neun lokalen HTTP-Prüfungen sind bestanden. Danach dieselben Seitentypen öffentlich mit den drei User-Agents kontrollieren. Canonical, Titel, Description, Robots und hreflang müssen bereits im initialen Head stehen; echte 404- und gewollte `noindex`-Entscheidungen dürfen nicht verändert werden.
+2. **Sitemap-Aktualisierung wiederherstellen.** Neue Initialisierung veröffentlichen, den normalen Export fortsetzen und `last_success`, Fehlerstatus sowie den vollständigen öffentlichen Index kontrollieren. Die erfolgreiche Veröffentlichung einer aktuellen Generation ist gesondert nachzuweisen. Das Überleben des alten Index allein genügt nicht als Abschluss.
+3. **Google erneut mit dem geprüften Stand versorgen.** Nach erfolgreicher Veröffentlichung den Masterindex in GSC erneut einreichen; eine bekannte Film-Teildatei zusätzlich gezielt prüfen. Für Startseite, wichtige Kategorien und einige zuvor erfolgreiche Titel einen neuen Google-Abruf beziehungsweise Indexierungsantrag nutzen. Anschließend tatsächliche gelesene Child-Sitemaps, entdeckte URLs und Googles Canonical-Erkennung kontrollieren. Ein erfolgreicher Livetest allein ist kein Wiederaufnahme-Nachweis.
+4. **Verlorene Zielseiten und Content getrennt bewerten.** Zuerst Seiten und Suchanfragen mit früheren Klicks/Impressionen mit „Gecrawlt, zurzeit nicht indexiert“ abgleichen. Je Stichprobe sichtbaren eigenständigen Mehrwert, lokalisierten Inhalt, Selbstkanonisierung, Länderunterschiede und interne Links bewerten. Fehlende Inhalte gezielt verbessern; API-Weiterleitungsfehler separat behandeln. Keine pauschale Freigabe sämtlicher bislang ausgeschlossener Varianten.
+5. **Wirkung anhand neuer Google-Daten beurteilen.** Nach den Änderungen zunächst tatsächlichen Recrawl und Canonical-/Indexierungsstatus nachweisen. Suchleistung über vergleichbare Zeiträume und identische Filter verfolgen. Bleibt die Child-Erkennung trotz erfolgreichem echten Google-Abruf bei null, den Vorgang mit GSC-Daten und gültigen XML-Belegen weiter untersuchen, statt eine nicht belegte XML-Ursache zu behaupten.
+
+Ein erneuter Crawl, eine Sitemap-Einreichung oder ein technischer Fix garantieren weder Indexierung noch frühere Rankings. Google verarbeitet Abrufe, Indexierung und Ranking getrennt; die Bewertung der Korrekturen muss diese Schritte auseinanderhalten. [Google: Erneuten Crawl anfordern](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)
+
+## Noch offene Live-Abnahme
+
+Zu ergänzen: Commit und Deployment, öffentliche HTTP-Abnahme, bestätigte neue Sitemap-Generation, Zeitpunkt einer erneuten GSC-Einreichung und danach sichtbarer Google-Verarbeitungsstand. Zu diesem Stand wurde weder eine erfolgreiche Live-Korrektur noch eine Ranking-Erholung behauptet.
