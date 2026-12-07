@@ -1,6 +1,6 @@
 # Cineradar: Sitemap- und Indexierungsprüfung vom 7. Dezember 2026
 
-**Stand: Korrekturen veröffentlicht und öffentlich geprüft; vollständiger Sitemap-Neuaufbau läuft.** Dieser Bericht trennt öffentliche HTTP-Messungen, Beobachtungen aus der angemeldeten Search Console und daraus abgeleitete Einschätzungen. Die abschließende Live-Abnahme steht am Ende. Uhrzeiten ohne anderen Zusatz beziehen sich auf Europe/Berlin, am Prüftag MEZ/UTC+1.
+**Aktueller Stand: vollständiger Sitemap-Neuaufbau um 11:27 MEZ veröffentlicht; alle 1.435 Teildateien öffentlich geprüft. Google erkennt in einer direkt eingereichten Film-Teildatei 685 Seiten. Die Verarbeitung des gesamten Masterindex ist noch nicht bestätigt.** Dieser Bericht trennt öffentliche HTTP-Messungen, Beobachtungen aus der angemeldeten Search Console und daraus abgeleitete Einschätzungen. Die folgenden Abschnitte dokumentieren zunächst den früheren Prüfstand; der aktuelle Nachtrag steht am Ende. Uhrzeiten ohne anderen Zusatz beziehen sich auf Europe/Berlin, am Prüftag MEZ/UTC+1.
 
 ## Ergebnis
 
@@ -161,3 +161,33 @@ Zusätzlich öffentlich bestätigt: ein erfundener Titel liefert HTTP 404; die S
 Der reguläre Produktionsjob hat den nach der Korrektur initialisierten Build übernommen. Beim letzten Zwischenstand sind **6.600 von 52.073 Titeln** durchlaufen, **101.886 qualifizierte URLs** vorbereitet und `last_error` ist leer. Die vollständige neue Generation ist **noch nicht veröffentlicht**. Deshalb gilt öffentlich weiterhin der alte Index vom Oktober; ein vollständiger Exportabschluss wird hier nicht behauptet.
 
 Für **`https://cineradar.tv/de/de/`** wurde nach der Live-Abnahme ein Indexierungsantrag gestellt. Search Console bestätigte „Indexierung wurde beantragt“ und die Aufnahme in die bevorzugte Crawling-Warteschlange. Die Sitemap wurde noch nicht erneut eingereicht, weil der vollständige neue Export aussteht. Ein neuer tatsächlicher Googlebot-Crawl, die Verarbeitung der Child-Sitemaps und eine Ranking-Erholung sind zu diesem Zeitpunkt noch nicht bestätigt.
+
+## Nachtrag: abgeschlossener Export und tatsächliche URL-Erkennung
+
+Der zuvor offene Export ist am **07.12.2026 um 11:27:37 MEZ** vollständig veröffentlicht worden. Produktionsgeneration: `bc37efb2-5052-43d3-8aaa-03be458c3c05`; `building_generation` und `last_error` sind leer. Der öffentliche Index enthält **1.435 Teildateien mit 664.999 eindeutigen Seiten-URLs**. Dies sind Sprach- und Ländervarianten, keine 664.999 unterschiedlichen Filme/Serien.
+
+| Familie | Dateien | Seiten-URLs |
+| --- | ---: | ---: |
+| Filme | 350 | 229.619 |
+| Serien | 1.000 | 434.539 |
+| Anbieter | 25 | 601 |
+| Übersichtsseiten | 25 | 80 |
+| Themen | 25 | 100 |
+| Vergleiche | 5 | 55 |
+| Kalender | 5 | 5 |
+
+**Vollständiger öffentlicher Audit, abgeschlossen 11:36 MEZ:** Alle 1.435 im Index referenzierten URLs wurden mit höchstens vier gleichzeitigen Anfragen abgerufen. Jede Antwort war HTTP 200 ohne Weiterleitung und ohne `X-Robots-Tag: noindex`; jeder Body wurde mit einem XML-Parser eingelesen. Alle Dateien hatten den richtigen `urlset`-Namespace, gültige URL-Anzahlen und ausschließlich Seiten-URLs unter `https://cineradar.tv` ohne Query oder Fragment. Ergebnis: **0 Abruf-/XML-Fehler, 0 doppelte Seiten-URLs**, exakt 664.999 URLs entsprechend dem veröffentlichten Datenbankmanifest. Größte unkomprimierte Datei: 2.734.099 Bytes. Diese Vollprüfung bewertet die Sitemap-Dateien; sie ruft nicht sämtliche enthaltenen Seiten einzeln ab und bestätigt keine Indexierung dieser Seiten.
+
+Maschinenlesbarer Vollnachweis: `.local/sitemap-complete-audit-2026-12-07.json`; Produktionszähler: `.local/sitemap-completed-status.json`. Zusätzliche HTTP-Prüfungen des Index und einer Film-Teildatei mit `identity`, `gzip`, `gzip, deflate, br` sowie leerem Encoding-Header lieferten vollständig dekodierbares XML.
+
+**Search Console:** Bereits zu Beginn dieses Nachtrags zeigte der normale Masterindex Einreichung und letzten Lesevorgang am 07.12., aber weiterhin 0 erkannte Seiten und keine gelesenen Unter-Sitemaps. Die aktuelle deutsche Film-Teildatei `https://cineradar.tv/sitemap-movies-de-de-0001-d5af32134495b1a74c1b.xml` wurde gezielt separat eingereicht. Zunächst erschien „Konnte nicht abgerufen werden“. Wenige Minuten später wechselte der Bericht auf **„Erfolgreich“, Typ „Sitemap“, 685 erkannte Seiten**, exakt entsprechend dem XML-Inhalt. Dieser Status wurde in der angemeldeten GSC-Oberfläche abgelesen; er ist keine Ableitung aus einem eigenen HTTP-Test.
+
+Der echte Google-Livetest der Teildatei um **11:32:47 MEZ** bestätigte erlaubtes Crawling und erfolgreichen Abruf. Danach wurde der nun vollständig aktualisierte Masterindex erneut eingereicht; Google bestätigte die Einreichung. Ein weiterer echter Google-Livetest des Masterindex um **11:35 MEZ** war erfolgreich. Im von Google bereitgestellten Quellcode wurden **sämtliche 1.435 `<sitemap>`-Elemente**, die aktuelle Film-Datei und das schließende `</sitemapindex>` nachgewiesen. Google erhielt damit tatsächlich den aktuellen vollständigen Index; dieser Befund bestätigt noch nicht die Weiterverarbeitung seiner Unter-Sitemaps.
+
+Weil der normale GSC-Indexeintrag trotz dieser Befunde weiterhin 0 anzeigt, wurde derselbe Index einmal zusätzlich unter `https://cineradar.tv/sitemap.xml?version=20261207` eingereicht. Beide HTTP-Antworten waren bytegleich, SHA-256 `3c312218c95876842c95d93c25df5fa7644b3bc1c5d319eb4fc6fe56e8b64f81`; die zusätzliche Adresse liefert auch künftig denselben dynamisch veröffentlichten Index. Dies ist ein kontrollierter Vergleich mit einem neuen GSC-Eintrag, keine neue XML-Struktur und kein Beweis für einen festhängenden Google-Bericht. `robots.txt` verweist weiterhin auf die unveränderte Hauptadresse `/sitemap.xml`.
+
+**Ergebnis des Vergleichs um 11:38 MEZ:** Auch die neue Einreichungsadresse wechselte von „Konnte nicht abgerufen werden“ auf „Erfolgreich“, Typ „Sitemap-Index“, blieb jedoch bei 0 erkannten Seiten und einer leeren Tabelle gelesener Sitemaps. Damit reicht die Hypothese eines ausschließlich veralteten ursprünglichen GSC-Eintrags nicht aus. Es wurde kein XML-Parserfehler gemeldet. Die Ursache der ausbleibenden Index-Traversierung ist weiterhin nicht eindeutig belegt.
+
+**Noch fehlende Belegquelle:** Die Vercel-Firewall- und Abrufprotokolle konnten nicht eingesehen werden: Der Codex-Browser ist dort abgemeldet, die zuletzt verwendete GitHub-Anmeldung führt zum Loginformular. Nach Anmeldung sind tatsächliche Googlebot-/Sitemap-Abrufe mit Zeitpunkt, Pfad, Status und gegebenenfalls Firewall-Entscheidung zu prüfen. Erfolgreiche InspectionTool-Abrufe allein schließen eine abweichende Behandlung anderer Crawler-Anfragen nicht aus. Bis dahin wird weder eine Vercel-Sperre noch eine Google-interne Verzögerung als erwiesene Ursache behauptet.
+
+**Verbleibendes Abschlusskriterium:** Der Masterindex muss tatsächlich gelesene Unter-Sitemaps und erkannte Seiten melden. Der bestätigte Teilerfolg mit 685 Seiten darf nicht als vollständige Verarbeitung von 664.999 URLs oder als Wiederherstellung der Rankings dargestellt werden.
