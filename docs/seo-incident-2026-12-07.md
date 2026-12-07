@@ -205,3 +205,23 @@ Die vorhandenen Belege sprechen gegen eine aktuelle Vercel-Firewall-Sperre als E
 Zur gezielten Diagnose ergänzt `serveSitemap` **unabhängig einreichbare Teilindizes** unter `/sitemap.xml?section=movies-de-de`, entsprechend für weitere veröffentlichte Segmente. Sie filtern ausschließlich das atomar veröffentlichte Manifest. Der normale Masterindex, seine bestehenden Datei-URLs, Bilder und hreflang bleiben unverändert; die neuen Teilindizes werden nicht in den Master aufgenommen, weil Google verschachtelte Sitemap-Indizes nicht unterstützt. [Google: Sitemap-Indizes und separate Einreichungen](https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps)
 
 Validierung vor Veröffentlichung: **29 Sitemap-Tests bestanden**, einschließlich echter SQL-Tests für Veröffentlichungsgrenzen, ungültige/leere Segmente sowie ETag-Wechsel. Produktionsbuild, gezieltes Lint und Diff-Prüfung bestanden. Gegen den echten veröffentlichten Datenbestand liefern die deutschen Film-, Serien- und Kalenderindizes **14, 40 und 1 Teildateien**, in 105/30/31 ms bei direkten Handler-Aufrufen. Der lokale Produktionsserver bestätigt HTTP 200, richtige Teilmengen, bedingte HTTP-304-Antworten und HTTP 404 für ungültige Segmente. Der normale Masterindex bleibt bytegleich (SHA-256 wie oben). Diese Erweiterung ist ausdrücklich eine Diagnosehilfe; ihre Veröffentlichung allein bestätigt keine erfolgreiche Google-Verarbeitung.
+
+## Ergebnis: direkte Einreichung des deutschen Film- und Serienbestands
+
+Die Teilindex-Erweiterung ist als Commit **`eac222f`** auf `main` veröffentlicht; Vercel bestätigt das erfolgreiche [Deployment](https://vercel.com/modernice/cineradar/3JiwFDpWzS1VL9mPwfAetpWp5fT4). Die öffentlichen HTTP-Antworten enthalten unverändert 1.435 Master-Verweise sowie 14 Film-, 40 Serien- und einen Kalender-Verweis in den geprüften deutschen Teilindizes. Die Antwortzeiten lagen in dieser Stichprobe zwischen 100 und 414 ms.
+
+Der Film-Teilindex wurde in Search Console eingereicht und um etwa **12:13 MEZ** als „Sitemap-Index wurde ohne Fehler verarbeitet“ gemeldet, jedoch weiterhin mit **0 erkannten Seiten und einer leeren Unter-Sitemap-Tabelle**. Auch der kleinere Index löst die ausbleibende Traversierung damit im beobachteten Zeitraum nicht nachweislich. Es ist weiterhin kein konkreter XML- oder Firewallfehler als Ursache belegt.
+
+Die danach separat eingereichte erste deutsche Serien-Datei wurde dagegen mit **786 erkannten Seiten** bestätigt. Daraufhin wurden als begrenzte Übergangslösung sämtliche **54 aktuellen Film- und Serien-Dateien für Deutsch/Deutschland** direkt eingereicht. Um **12:18 MEZ** zeigte die angemeldete GSC-Tabelle für **alle 54 Dateien „Erfolgreich“** und folgende tatsächliche Erkennungszahlen:
+
+| Bereich | Direkt eingereichte Dateien | In GSC erkannte Seiten |
+| --- | ---: | ---: |
+| Filme, Deutsch/Deutschland | 14 | 8.835 |
+| Serien, Deutsch/Deutschland | 40 | 12.438 |
+| Gesamt | 54 | **21.273** |
+
+Jede einzelne GSC-Zahl wurde mit dem bereits vollständig geprüften öffentlichen XML-Artefakt verglichen; **alle 54 stimmen exakt überein**. Nachweis: `.local/gsc-direct-sitemaps-2026-12-07.json`. Dies bestätigt die tatsächliche Verarbeitung dieser Sitemaps durch Google, nicht nur eigene HTTP-200-Abrufe. Es bestätigt noch keine Aufnahme der 21.273 Seiten in den Suchindex und keine Ranking-Erholung.
+
+Die untersuchten Googlebot-Adressen `66.249.64.132` und `66.249.64.128` liegen im offiziell veröffentlichten Googlebot-Netz `66.249.64.128/27` (IP-Liste mit Stand 04.12.2026). Eine Reverse-DNS-Abfrage aus der lokalen Umgebung schlug fehl; die Zuordnung beruht auf dem dokumentierten alternativen CIDR-Abgleich, nicht auf behaupteter DNS-Verifizierung. [Google: Crawler verifizieren](https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests)
+
+**Offen bleibt die automatische Verarbeitung über den Masterindex**, der zum Abschluss weiterhin 0 meldet. Die direkte Einreichung deckt den aktuellen deutschen Film-/Serienbestand ab, nicht sämtliche Länder-/Sprachvarianten der 664.999 Sitemap-URLs. Da die direkt eingereichten Dateien inhaltsadressiert sind, ist dies eine Übergangslösung für die veröffentlichte Generation; künftige neue Dateiversionen benötigen die wieder funktionierende Index-Verarbeitung oder erneute direkte Einreichungen. Die Sicherheitskonfiguration wurde nicht abgeschwächt. Ein Serverwechsel wird durch die überprüften Abrufprotokolle nicht begründet.
