@@ -1,7 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import { db, type Database } from '../data/db';
 import { config } from '../lib/config';
-import { sitemapHash } from './sitemap-xml';
+import { sitemapHash, sitemapIndex } from './sitemap-xml';
 
 function unavailable() {
   return new Response('Sitemap publication temporarily unavailable', {
@@ -33,6 +33,19 @@ export async function serveSitemap(
     )
   )
     return new Response('Not found', { status: 404 });
+  const section = name
+    ? null
+    : new URL(request.url).searchParams.get('section');
+  if (
+    section !== null &&
+    !/^(?:(?:movies|series|landings|providers|topics)-[a-z]{2}-[a-z]{2}|(?:comparisons|calendars)-[a-z]{2})$/.test(
+      section,
+    )
+  )
+    return new Response('Not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   try {
     const database = injected || (await db());
     let bytes: Uint8Array;
@@ -61,6 +74,29 @@ export async function serveSitemap(
       bytes = compressed ? stored : gunzipSync(stored);
       modified = row.lastmod;
       etag = `"${row.hash}${compressed ? '-gz' : ''}"`;
+    } else if (section !== null) {
+      // Independently submittable indexes for diagnosing individual sections.
+      // Read only the published manifest, never the registry being rebuilt.
+      // The master continues to reference URL sets directly (no nested indexes).
+      const result = await database.query<{
+        manifest: { name: string; lastmod: string }[] | null;
+        created_at: string;
+      }>(
+        `SELECT g.created_at,(SELECT jsonb_agg(a ORDER BY a->>'name')
+         FROM jsonb_array_elements(g.manifest) a WHERE a->>'name' LIKE $1) AS manifest
+         FROM seo_sitemap_generations g JOIN seo_sitemap_state s ON s.current_generation=g.id WHERE s.id=1`,
+        [`sitemap-${section}-%`],
+      );
+      if (!result.rows[0]) return unavailable();
+      if (!result.rows[0].manifest?.length)
+        return new Response('Not found', {
+          status: 404,
+          headers: { 'Cache-Control': 'no-store' },
+        });
+      const xml = sitemapIndex(result.rows[0].manifest, c.SITE_URL);
+      bytes = Buffer.from(xml);
+      etag = `"${sitemapHash(xml)}"`;
+      modified = result.rows[0].created_at;
     } else {
       const result = await database.query<{
         index_xml: string;
