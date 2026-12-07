@@ -225,3 +225,29 @@ Jede einzelne GSC-Zahl wurde mit dem bereits vollständig geprüften öffentlich
 Die untersuchten Googlebot-Adressen `66.249.64.132` und `66.249.64.128` liegen im offiziell veröffentlichten Googlebot-Netz `66.249.64.128/27` (IP-Liste mit Stand 04.12.2026). Eine Reverse-DNS-Abfrage aus der lokalen Umgebung schlug fehl; die Zuordnung beruht auf dem dokumentierten alternativen CIDR-Abgleich, nicht auf behaupteter DNS-Verifizierung. [Google: Crawler verifizieren](https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests)
 
 **Offen bleibt die automatische Verarbeitung über den Masterindex**, der zum Abschluss weiterhin 0 meldet. Die direkte Einreichung deckt den aktuellen deutschen Film-/Serienbestand ab, nicht sämtliche Länder-/Sprachvarianten der 664.999 Sitemap-URLs. Da die direkt eingereichten Dateien inhaltsadressiert sind, ist dies eine Übergangslösung für die veröffentlichte Generation; künftige neue Dateiversionen benötigen die wieder funktionierende Index-Verarbeitung oder erneute direkte Einreichungen. Die Sicherheitskonfiguration wurde nicht abgeschwächt. Ein Serverwechsel wird durch die überprüften Abrufprotokolle nicht begründet.
+
+## Wiederaufnahmepunkt: direkte Einreichung aller Varianten
+
+Auf ausdrücklichen Auftrag wurden die direkten Einreichungen auf alle 1.435 veröffentlichten Sitemap-Dateien ausgeweitet. Der Betreiber musste den Rechner herunterfahren; die Bearbeitung wurde deshalb angehalten und der genaue Stand lokal gesichert:
+
+- **1.192 Dateien eingereicht**, davon **1.094 erfolgreich verarbeitet mit 560.833 in GSC erkannten URLs**.
+- **243 Dateien noch einzureichen**, weitere **98 eingereichte Dateien noch abschließend zu prüfen**.
+- Die bestätigten URL-/Zählerpaare stimmen mit dem vollständigen XML-Audit überein (Anzahl, Summe und Fingerprint der sortierten Paare abgeglichen).
+- Ein Einzelbericht meldete noch „Sitemap konnte nicht gelesen werden“: `sitemap-series-es-it-0013-97e6812e8ef2de40d2fb.xml`; gezielt nachprüfen und gegebenenfalls erneut einreichen.
+
+Checkpoint: `.local/gsc-all-sitemaps-checkpoint-2026-12-07.json`. Exakte Arbeitslisten: `.local/gsc-sitemaps-remaining.txt` und `.local/gsc-sitemaps-pending.txt`. Bei Wiederaufnahme zuerst den aktuellen veröffentlichten Master mit dem Checkpoint vergleichen; bereits eingereichte Dateien nicht pauschal wiederholen. Die zusätzlichen temporären Browser-Tabs wurden geschlossen; es läuft keine lokale Einreichungsaufgabe weiter.
+
+Die GSC-Tabelle zeigt laut Google maximal 1.000 Einreichungen; zusätzliche Einreichungen sind erlaubt. Die Einzelberichte unter `/search-console/sitemaps/info-drilldown` waren in dieser Sitzung auch für Dateien außerhalb dieser Tabellenanzeige zugänglich und bestätigten deren Verarbeitung. Für die vollständige Abnahme sind deshalb die gespeicherten Einzelbestätigungen maßgeblich, nicht allein die Anzahl sichtbarer Tabellenzeilen. [Google: Sitemaps-Bericht](https://support.google.com/webmasters/answer/7451001?hl=en)
+
+
+## Wiederaufnahme: aktuelle Dateiversionen und Browserunterbrechung
+
+Bei der Wiederaufnahme am 07.12.2026 enthielt der Master weiterhin 1.435 Dateien. Gegenüber dem gesicherten Stand waren zehn inhaltsadressierte Dateinamen ersetzt, darunter sieben bereits bestätigte Dateien. Für die aktuelle Dateiliste verblieben deshalb zunächst 1.087 unveränderte bestätigte Dateien mit 556.360 erkannten URLs, 98 zuvor eingereichte noch zu prüfende Dateien und 250 einzureichende aktuelle Dateien.
+
+Die direkten Einreichungen wurden fortgesetzt. Der letzte tatsächlich in der angemeldeten Search Console abgelesene Gesamtstand beträgt **1.292 eingereichte aktuelle Dateien**, davon **1.217 erfolgreich verarbeitete Dateien mit 609.799 erkannten URLs**. 143 Dateien sind noch einzureichen oder nach einer nicht bestätigten Browseraktion abzugleichen. Die GSC-Daten bleiben serverseitig erhalten.
+
+Danach antwortete der Codex-Browser weder auf DOM-Abfragen noch auf native Zustandsabfragen zuverlässig; auch das Öffnen eines neuen Tabs endete mit einem Verbindungsfehler. Beim Zurücksetzen der Browser-Laufzeit ging der noch nicht auf Datei exportierte Einzelzähler-Cache verloren. Deshalb wurden die nachgewiesenen Einreichungspositionen und der tatsächlich beobachtete Gesamtstand separat in `.local/gsc-resume-interrupted-2026-12-07.json` gesichert. Neu beobachtete Einzelzähler sind bei Fortsetzung erneut aus den GSC-Berichten zu lesen; sie werden nicht aus erwarteten XML-Zahlen als bestätigt rekonstruiert.
+
+Der zuvor auffällige Bericht für `sitemap-series-es-it-0013-97e6812e8ef2de40d2fb.xml` zeigte weiterhin einen Lesefehler. Ein erneuter öffentlicher Abruf der exakten Datei lieferte HTTP 200, den korrekten XML-Namespace und 203 URL-Einträge. Dies belegt die öffentliche Abrufbarkeit, ersetzt jedoch keine erfolgreiche GSC-Verarbeitung. Ein zweiter noch nicht abschließend zugeordneter Bericht war ebenfalls auffällig. Beide sind über die vollständige verbleibende Einzelbericht-Prüfung erneut zu ermitteln und gezielt nachzubearbeiten.
+
+Der vollständige Abschluss aller 1.435 Dateien, die automatische Masterindex-Traversierung, die Indexierung der enthaltenen Seiten und die Wiederherstellung der Rankings bleiben zu diesem Zwischenstand unbestätigt.
