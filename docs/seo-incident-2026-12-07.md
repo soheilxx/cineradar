@@ -1,6 +1,6 @@
 # Cineradar: Sitemap- und Indexierungsprüfung vom 7. Dezember 2026
 
-**Stand: Diagnose und lokal abgenommene Korrekturen vor Veröffentlichung.** Dieser Bericht trennt öffentliche HTTP-Messungen, Beobachtungen aus der angemeldeten Search Console und daraus abgeleitete Einschätzungen. Die öffentliche Abnahme des Metadaten-Fixes und die Live-Veröffentlichung werden separat ergänzt. Uhrzeiten ohne anderen Zusatz beziehen sich auf Europe/Berlin, am Prüftag MEZ/UTC+1.
+**Stand: Korrekturen veröffentlicht und öffentlich geprüft; vollständiger Sitemap-Neuaufbau läuft.** Dieser Bericht trennt öffentliche HTTP-Messungen, Beobachtungen aus der angemeldeten Search Console und daraus abgeleitete Einschätzungen. Die abschließende Live-Abnahme steht am Ende. Uhrzeiten ohne anderen Zusatz beziehen sich auf Europe/Berlin, am Prüftag MEZ/UTC+1.
 
 ## Ergebnis
 
@@ -150,6 +150,14 @@ Ein kontrollierter Lauf der korrigierten Initialisierung gegen die Produktionsda
 
 Ein erneuter Crawl, eine Sitemap-Einreichung oder ein technischer Fix garantieren weder Indexierung noch frühere Rankings. Google verarbeitet Abrufe, Indexierung und Ranking getrennt; die Bewertung der Korrekturen muss diese Schritte auseinanderhalten. [Google: Erneuten Crawl anfordern](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)
 
-## Noch offene Live-Abnahme
+## Veröffentlichung und Live-Abnahme
 
-Zu ergänzen: Commit und Deployment, öffentliche HTTP-Abnahme, bestätigte neue Sitemap-Generation, Zeitpunkt einer erneuten GSC-Einreichung und danach sichtbarer Google-Verarbeitungsstand. Zu diesem Stand wurde weder eine erfolgreiche Live-Korrektur noch eine Ranking-Erholung behauptet.
+Commit **`ba4eab5`** wurde auf `main` gepusht. Der GitHub-Deploymentstatus **Vercel: success** bestätigt die Veröffentlichung; [Deployment](https://vercel.com/modernice/cineradar/HdSeA9sSgoAjTZkFuYQSLQJNmz2p).
+
+Die anschließende HTTP-Prüfung auf `https://cineradar.tv` besteht **9 von 9 Fällen**: Home, Filmübersicht und Lucifer jeweils mit Browser-, Googlebot-Smartphone- und Inspection-User-Agent. Sämtliche geprüften Canonicals, Titel, Beschreibungen, Robots- und hreflang-Angaben liegen im initialen Head. Bei dieser Stichprobe lagen die Antwortheader zwischen 130 und 1.092 ms, mit einem zusätzlichen Home-Browserabruf bei 238 ms; die vollständigen HTML-Antworten zwischen 133 und 1.324 ms. Das sind einzelne HTTP-Messungen, keine Core Web Vitals oder garantierte Ladezeiten.
+
+Zusätzlich öffentlich bestätigt: ein erfundener Titel liefert HTTP 404; die Startseite mit `?page=2` bleibt bewusst `noindex`; robots.txt und sitemap.xml bleiben HTTP 200 mit gültigem Inhalt. 26 Sitemap-Tests, gemeinsamer Produktionsbuild und gezieltes Lint sind erfolgreich.
+
+Der reguläre Produktionsjob hat den nach der Korrektur initialisierten Build übernommen. Beim letzten Zwischenstand sind **6.600 von 52.073 Titeln** durchlaufen, **101.886 qualifizierte URLs** vorbereitet und `last_error` ist leer. Die vollständige neue Generation ist **noch nicht veröffentlicht**. Deshalb gilt öffentlich weiterhin der alte Index vom Oktober; ein vollständiger Exportabschluss wird hier nicht behauptet.
+
+Für **`https://cineradar.tv/de/de/`** wurde nach der Live-Abnahme ein Indexierungsantrag gestellt. Search Console bestätigte „Indexierung wurde beantragt“ und die Aufnahme in die bevorzugte Crawling-Warteschlange. Die Sitemap wurde noch nicht erneut eingereicht, weil der vollständige neue Export aussteht. Ein neuer tatsächlicher Googlebot-Crawl, die Verarbeitung der Child-Sitemaps und eine Ranking-Erholung sind zu diesem Zeitpunkt noch nicht bestätigt.
